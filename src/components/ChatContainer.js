@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import Logout from "./Logout";
 import ChatInput from "./ChatInput";
-import axios from "axios";
 import { sendMessageRoute, getAllMessageRoute } from "../utils/APIRoutes";
+import api from "../utils/api";
 import { v4 as uuidv4 } from "uuid";
 
 function ChatContainer({ currrentChat, currentUser, socket }) {
@@ -13,9 +13,7 @@ function ChatContainer({ currrentChat, currentUser, socket }) {
     abc();
     async function abc() {
       if (currrentChat) {
-        const data = await JSON.parse(localStorage.getItem("chat-app-user"));
-        const response = await axios.post(getAllMessageRoute, {
-          from: data._id,
+        const response = await api.post(getAllMessageRoute, {
           to: currrentChat._id,
         });
         setMessegse(response.data);
@@ -23,14 +21,12 @@ function ChatContainer({ currrentChat, currentUser, socket }) {
     }
   }, [currrentChat]);
   const handleSendMsg = async (msg) => {
-    await axios.post(sendMessageRoute, {
-      from: currentUser._id,
+    await api.post(sendMessageRoute, {
       to: currrentChat._id,
       message: msg,
     });
     socket.current.emit("send-msg", {
       to: currrentChat._id,
-      from: currentUser._id,
       message: msg,
     });
     const msgs = [...messeges];
@@ -38,12 +34,17 @@ function ChatContainer({ currrentChat, currentUser, socket }) {
     setMessegse(msgs);
   };
   useEffect(() => {
-    if (socket.current) {
-      socket.current.on("msg-receive", (msg) => {
-        setArrivalMessage({ fromSelf: false, message: msg });
-      });
-    }
-  }, [socket]);
+    const connection = socket.current;
+    if (!connection || !currrentChat) return;
+    const showMessage = ({ from, message }) => {
+      // Ignore messages from people whose chat is not open.
+      if (from === currrentChat._id) {
+        setArrivalMessage({ fromSelf: false, message });
+      }
+    };
+    connection.on("msg-receive", showMessage);
+    return () => connection.off("msg-receive", showMessage);
+  }, [socket, currrentChat]);
   useEffect(() => {
     arrivalMessage && setMessegse((prev) => [...prev, arrivalMessage]);
   }, [arrivalMessage]);

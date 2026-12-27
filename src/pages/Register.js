@@ -6,25 +6,9 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { registerRoute } from "../utils/APIRoutes";
-import {auth, provider} from '../utils/configure';
-import { signInWithPopup } from 'firebase/auth';
+import { saveLogin } from "../utils/api";
 
 function Register() {
-  const [gvalue, setGvalue] = useState({username: "",email: "",password: "123456",});
-//   const handleClick=async()=>{
-//     try{
-//         const result=await signInWithPopup(auth,provider)
-//         console.log(result);
-//         setGvalue({username:result.user.displayName,email:result.user.email});
-//         console.log(gvalue,'gvaluedd')
-//     }catch(err){
-//         console.log("Cant login with google",err);
-//     }
-// }
-  // useEffect(()=>{
-  //     setGvalue(localStorage.getItem("chat-app-user"));
-  // })
-      
   const navigate = useNavigate();
   const [values, setValues] = useState({
     username: "",
@@ -58,7 +42,7 @@ function Register() {
         toast.error(data.msg, toastOptions);
       }
       if (data.status === true) {
-        localStorage.setItem("chat-app-user", JSON.stringify(data.user));
+        saveLogin(data);
         navigate("/login");
       }
     }
@@ -121,8 +105,6 @@ function Register() {
             onChange={(e) => handleChange(e)}
           />
           <button type="submit">Create User</button>
-          {/* {gvalue ? <SetAvatar/> : ""} */}
-          {/* <button onClick={handleClick} className="text-bold text-white"> Log in with Google </button> */}
           <span>
             already have an account ? <Link to="/login">Login</Link>
           </span>

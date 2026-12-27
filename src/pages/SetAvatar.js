@@ -6,9 +6,10 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { Buffer } from "buffer";
 import { setAvatarRoute } from "../utils/APIRoutes";
+import api from "../utils/api";
 
 function SetAvatar() {
-  const api = "https://api.multiavatar.com/45678945";
+  const avatarApi = "https://api.multiavatar.com/45678945";
   const navigate = useNavigate();
   const [avatars, setAvatar] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,7 +34,7 @@ function SetAvatar() {
       toast.error("please select an avatar", toastOptions);
       } else {
       const user = await JSON.parse(localStorage.getItem("chat-app-user"));
-      const { data } = await axios.post(`${setAvatarRoute}/${user._id}`, {
+      const { data } = await api.post(setAvatarRoute, {
         image: avatars[selectedAvatar],
       });
 
@@ -53,7 +54,7 @@ function SetAvatar() {
       const data = [];
       for (let i = 0; i < 4; i++) {
         const image = await axios.get(
-          `${api}/${Math.round(Math.random() * 1000)}`
+          `${avatarApi}/${Math.round(Math.random() * 1000)}`
         );
         const buffer = new Buffer(image.data);
         data.push(buffer.toString("base64"));
