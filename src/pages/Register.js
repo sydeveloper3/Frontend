@@ -7,25 +7,8 @@ import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { registerRoute } from "../utils/APIRoutes";
 import { saveLogin } from "../utils/api";
-import {auth, provider} from '../utils/configure';
-import { signInWithPopup } from 'firebase/auth';
 
 function Register() {
-  const [gvalue, setGvalue] = useState({username: "",email: "",password: "123456",});
-//   const handleClick=async()=>{
-//     try{
-//         const result=await signInWithPopup(auth,provider)
-//         console.log(result);
-//         setGvalue({username:result.user.displayName,email:result.user.email});
-//         console.log(gvalue,'gvaluedd')
-//     }catch(err){
-//         console.log("Cant login with google",err);
-//     }
-// }
-  // useEffect(()=>{
-  //     setGvalue(localStorage.getItem("chat-app-user"));
-  // })
-      
   const navigate = useNavigate();
   const [values, setValues] = useState({
     username: "",
@@ -122,8 +105,6 @@ function Register() {
             onChange={(e) => handleChange(e)}
           />
           <button type="submit">Create User</button>
-          {/* {gvalue ? <SetAvatar/> : ""} */}
-          {/* <button onClick={handleClick} className="text-bold text-white"> Log in with Google </button> */}
           <span>
             already have an account ? <Link to="/login">Login</Link>
           </span>
