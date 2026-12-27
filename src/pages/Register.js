@@ -6,6 +6,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import axios from "axios";
 import { registerRoute } from "../utils/APIRoutes";
+import { saveLogin } from "../utils/api";
 import {auth, provider} from '../utils/configure';
 import { signInWithPopup } from 'firebase/auth';
 
@@ -58,7 +59,7 @@ function Register() {
         toast.error(data.msg, toastOptions);
       }
       if (data.status === true) {
-        localStorage.setItem("chat-app-user", JSON.stringify(data.user));
+        saveLogin(data);
         navigate("/login");
       }
     }

@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import axios from 'axios'
 import { useNavigate } from 'react-router-dom';
 import Contacts from '../components/Contacts';
-import { allUsersRoute } from '../utils/APIRoutes';
+import { allUsersRoute, host } from '../utils/APIRoutes';
+import api, { getToken } from '../utils/api';
 import Welcome from '../components/Welcome';
 import ChatContainer from '../components/ChatContainer';
 import {io} from 'socket.io-client';
@@ -28,8 +28,8 @@ function Chat() {
   }, [navigate])
   useEffect(()=>{
     if(currentUser){
-      socket.current=io("http://localhost:5000");
-      socket.current.emit("add-user",currentUser._id);
+      socket.current=io(host, { auth: { token: getToken() } });
+      return () => socket.current.disconnect();
     }
   },[currentUser])
   useEffect(() => {
@@ -37,7 +37,7 @@ function Chat() {
     async function abc() {
       if (currentUser) {
         if (currentUser.isAvatarImageSet) {
-          const data = await axios.get(`${allUsersRoute}/${currentUser._id}`)
+          const data = await api.get(allUsersRoute)
           setContacts(data.data);
         } else {
           navigate("/setAvatar");
@@ -61,4 +61,4 @@ function Chat() {
   )
 }
 
-export default Chat
+export default Chat
